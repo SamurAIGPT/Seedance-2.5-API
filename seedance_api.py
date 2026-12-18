@@ -42,6 +42,14 @@ SEEDANCE_25_FLASH_ENDPOINTS = frozenset(
     for mode in _FLASH_MODES
 )
 
+_SEEDANCE_26_MODES = ("text-to-video", "image-to-video", "first-last-frame", "reference-to-video", "video-edit", "video-extend")
+
+SEEDANCE_26_ENDPOINTS = frozenset(
+    "seedance-2.6-{}{}".format(prefix, mode)
+    for prefix in ("", "intl-", "spicy-")
+    for mode in _SEEDANCE_26_MODES
+)
+
 
 class SeedanceAPI:
     """Small Python client for MuAPI's Seedance 2.5 route family."""
@@ -231,6 +239,62 @@ class SeedanceAPI:
     def flash_video_extend(self, prompt, video_url, spicy=False, intl=False, **fields):
         """Seedance 2.5 Flash video extend (``duration`` = seconds to add, 4-30)."""
         return self.flash("video-extend", prompt, spicy, intl, video_url=video_url, **fields)
+
+    # ------------------------------------------------------------------
+    # Seedance 2.6 (720p/1080p/4K, 4-30s) - https://muapi.ai/seedance-2.6
+    # ------------------------------------------------------------------
+    def seedance_26(self, mode, prompt, spicy=False, intl=False, **fields):
+        """
+        Submit a Seedance 2.6 job (``seedance-2.6-<mode>``, ``seedance-2.6-intl-<mode>``
+        or ``seedance-2.6-spicy-<mode>``).
+
+        Pricing per output second without reference video: $0.38 (720p), $0.95 (1080p),
+        $1.52 (4K). Standard and Intl carry a standing 5% discount ($0.361 / $0.9025 /
+        $1.444). With a reference or source video the rate is $0.23 / $0.575 / $0.92 per
+        second over reference plus output seconds (same 5% discount). Spicy
+        (https://muapi.ai/seedance-2.6-spicy) is list price x1.15 with no discount.
+
+        :param mode: one of text-to-video, image-to-video, first-last-frame,
+            reference-to-video, video-edit, video-extend.
+        :param fields: ``resolution`` (720p/1080p/4k), ``duration`` (4-30),
+            ``aspect_ratio``, ``generate_audio``, ``seed``, ``image_url``,
+            ``images_list`` (up to 10), ``videos_list`` (up to 5), ``audios_list``
+            (up to 5), ``video_url``. In reference prompts use @Image1, @Video1, @Audio1.
+        """
+        if mode not in _SEEDANCE_26_MODES:
+            raise ValueError("mode must be one of: {}".format(", ".join(_SEEDANCE_26_MODES)))
+        if spicy and intl:
+            raise ValueError("choose spicy or intl, not both")
+        endpoint = "seedance-2.6-{}{}".format("spicy-" if spicy else "intl-" if intl else "", mode)
+        payload = {"prompt": prompt}
+        payload.update({k: v for k, v in fields.items() if v is not None})
+        return self._post_request("{}/{}".format(self.base_url, endpoint), payload)
+
+    def seedance_26_text_to_video(self, prompt, spicy=False, intl=False, **fields):
+        """Seedance 2.6 text-to-video."""
+        return self.seedance_26("text-to-video", prompt, spicy, intl, **fields)
+
+    def seedance_26_image_to_video(self, prompt, image_url, spicy=False, intl=False, **fields):
+        """Seedance 2.6 image-to-video."""
+        return self.seedance_26("image-to-video", prompt, spicy, intl, image_url=image_url, **fields)
+
+    def seedance_26_first_last_frame(self, prompt, images_list, spicy=False, intl=False, **fields):
+        """Seedance 2.6 first & last frame (exactly two image URLs)."""
+        return self.seedance_26("first-last-frame", prompt, spicy, intl, images_list=images_list, **fields)
+
+    def seedance_26_reference_to_video(self, prompt, images_list=None, videos_list=None, audios_list=None,
+                                       spicy=False, intl=False, **fields):
+        """Seedance 2.6 reference-to-video (up to 10 images, 5 videos, 5 audios)."""
+        return self.seedance_26("reference-to-video", prompt, spicy, intl, images_list=images_list,
+                                videos_list=videos_list, audios_list=audios_list, **fields)
+
+    def seedance_26_video_edit(self, prompt, video_url, spicy=False, intl=False, **fields):
+        """Seedance 2.6 video edit."""
+        return self.seedance_26("video-edit", prompt, spicy, intl, video_url=video_url, **fields)
+
+    def seedance_26_video_extend(self, prompt, video_url, spicy=False, intl=False, **fields):
+        """Seedance 2.6 video extend (``duration`` = seconds to add, 4-30)."""
+        return self.seedance_26("video-extend", prompt, spicy, intl, video_url=video_url, **fields)
 
     # ------------------------------------------------------------------
     # Text-to-video

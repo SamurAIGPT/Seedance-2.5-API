@@ -52,6 +52,44 @@ Join the subreddit https://www.reddit.com/r/Seedance_2_API/ for discussions on u
 - [seedance-2-mcp](https://github.com/Anil-matcha/seedance-2-mcp) — Focused MCP server for the related Seedance 2 workflows
 - [flux-3-video-api](https://github.com/SamurAIGPT/flux-3-video-api) — Python wrapper for Black Forest Labs' FLUX 3 Text-to-Video and Image-to-Video
 
+## Seedance 2.6 API
+
+Seedance 2.6 is live on Muapi: **[muapi.ai/seedance-2.6](https://muapi.ai/seedance-2.6)** (relaxed-moderation tier: **[muapi.ai/seedance-2.6-spicy](https://muapi.ai/seedance-2.6-spicy)**). Six workflows, 720p / 1080p / 4K, 4-30 second clips, optional generated audio, through the same key and submit-and-poll flow as the rest of this SDK.
+
+| Workflow | Endpoint | Intl route | Spicy route |
+|---|---|---|---|
+| Text-to-Video | `seedance-2.6-text-to-video` | `seedance-2.6-intl-text-to-video` | `seedance-2.6-spicy-text-to-video` |
+| Image-to-Video | `seedance-2.6-image-to-video` | `seedance-2.6-intl-image-to-video` | `seedance-2.6-spicy-image-to-video` |
+| First & Last Frame | `seedance-2.6-first-last-frame` | `seedance-2.6-intl-first-last-frame` | `seedance-2.6-spicy-first-last-frame` |
+| Reference-to-Video | `seedance-2.6-reference-to-video` | `seedance-2.6-intl-reference-to-video` | `seedance-2.6-spicy-reference-to-video` |
+| Video Edit | `seedance-2.6-video-edit` | `seedance-2.6-intl-video-edit` | `seedance-2.6-spicy-video-edit` |
+| Video Extend | `seedance-2.6-video-extend` | `seedance-2.6-intl-video-extend` | `seedance-2.6-spicy-video-extend` |
+
+**Parameters:** `prompt`, `resolution` (`720p`, `1080p`, `4k`), `duration` (4-30), `generate_audio`, `aspect_ratio`, `seed`, plus `image_url`, `images_list` (up to 10), `videos_list` (up to 5), `audios_list` (up to 5) or `video_url` depending on the workflow. In reference prompts, point at inputs with `@Image1`, `@Video1`, `@Audio1`.
+
+**Pricing (per output second, no reference video):**
+
+| Resolution | List | Standard and Intl (5% off) | Spicy |
+|---|---|---|---|
+| 720p | ~~$0.38~~ | $0.361 | $0.437 |
+| 1080p | ~~$0.95~~ | $0.9025 | $1.0925 |
+| 4K | ~~$1.52~~ | $1.444 | $1.748 |
+
+With a reference or source video the rate is $0.23 / $0.575 / $0.92 list per second (720p / 1080p / 4K) over reference plus output seconds, or $0.2185 / $0.54625 / $0.874 with the 5% discount on Standard and Intl.
+
+```python
+from seedance_api import SeedanceAPI
+
+client = SeedanceAPI()  # reads MUAPI_API_KEY
+job = client.seedance_26_text_to_video(
+    "A drone shot over a misty fjord at sunrise",
+    resolution="1080p", duration=8, aspect_ratio="16:9", generate_audio=True,
+)
+print(job["request_id"])  # poll GET /predictions/{request_id}/result
+```
+
+Use `intl=True` for the international route or `spicy=True` for the relaxed-moderation route.
+
 ## Seedance 2.5 Flash API
 
 Dreamina Seedance 2.5 Flash is ByteDance's faster Seedance 2.5 tier: results close to flagship Seedance 2.5 with nearly twice the generation speed. [BytePlus announced](https://x.com/BytePlusGlobal/status/2120760891344036304) 720p text-to-video and image-to-video pricing of USD 0.152 per second (about 34% lower than Seedance 2.5) and a ModelArk API launch on November 15, 2026.
